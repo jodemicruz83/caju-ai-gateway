@@ -1,0 +1,22 @@
+model_list:
+  - model_name: fake-llm
+    litellm_params:
+      model: gpt-3.5-turbo
+      api_key: sk-fake-local
+      mock_response: "Resposta simulada do backend fictício (sem chamada externa)."
+
+guardrails:
+  - guardrail_name: llm-guardrails-lite
+    litellm_params:
+      guardrail: generic_guardrail_api
+      mode: [pre_call, post_call]
+      api_base: http://guardrails:8765
+      default_on: true
+      additional_provider_specific_params:
+        profile: lgpd
+
+general_settings:
+  master_key: sk-litellm-dev
+
+litellm_settings:
+  set_verbose: false

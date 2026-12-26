@@ -1,0 +1,37 @@
+# Example LiteLLM config — Caju Guardrails pre/post hooks + a single chat model.
+# Replace placeholders; do not commit real keys.
+
+model_list:
+  - model_name: gpt-4o-mini
+    litellm_params:
+      model: openai/gpt-4o-mini
+      api_key: os.environ/OPENAI_API_KEY
+
+guardrails:
+  - guardrail_name: caju-guardrails
+    litellm_params:
+      guardrail: caju
+      mode: pre_call
+      api_base: os.environ/CAJU_GUARDRAIL_URL
+      api_key: os.environ/CAJU_API_KEY
+      default_on: true
+      additional_provider_specific_params:
+        profile: lgpd
+        # Optional: explicit managed guardrail ids (always_on guardrails apply without this)
+        # guardrails: ["gr_xxxxxxxx"]
+  - guardrail_name: caju-guardrails-post
+    litellm_params:
+      guardrail: caju
+      mode: post_call
+      api_base: os.environ/CAJU_GUARDRAIL_URL
+      api_key: os.environ/CAJU_API_KEY
+      default_on: true
+      additional_provider_specific_params:
+        profile: lgpd
+
+litellm_settings:
+  master_key: sk-litellm-gateway-example-key
+  drop_params: true
+
+general_settings:
+  completion_model: gpt-4o-mini

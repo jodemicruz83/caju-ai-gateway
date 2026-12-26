@@ -1,0 +1,58 @@
+# Caju AI Gateway — local stack: api + web + portkey
+#   cp .env.example .env && docker compose up -d --build
+services:
+  api:
+    build:
+      context: .
+      dockerfile: guardrails/Dockerfile
+      args:
+        INCLUDE_PT_MODEL: ${INCLUDE_PT_MODEL:-true}
+        INCLUDE_EN_MODEL: ${INCLUDE_EN_MODEL:-false}
+    image: caju-ai-gateway-api:local
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      GUARDRAILS_PROFILE: ${GUARDRAILS_PROFILE:-lgpd}
+      CAJU_ENV: ${CAJU_ENV:-production}
+      CAJU_PORTAL_ORIGIN: ${CAJU_PORTAL_ORIGIN:-http://localhost:8088}
+      CAJU_EVENTS_DB: /app/data/guardrail_events.sqlite
+      CAJU_GUARDRAILS_DB: /app/data/guardrails.sqlite
+    volumes:
+      - caju-data:/app/data
+    ports:
+      - "127.0.0.1:8765:8765"
+    mem_limit: 2g
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/health')",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 180s
+
+  web:
+    build:
+      context: ./guardrails/frontend
+      dockerfile: Dockerfile
+    image: caju-ai-gateway-web:local
+    ports:
+      - "8088:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  portkey:
+    image: portkeyai/gateway:1.15.2
+    depends_on:
+      - web
+    ports:
+      - "127.0.0.1:8787:8787"
+
+volumes:
+  caju-data:

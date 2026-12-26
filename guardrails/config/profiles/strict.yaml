@@ -1,0 +1,34 @@
+profile: strict
+language: pt
+injection:
+  enabled: true
+  block_on_match: true
+secrets:
+  action: block
+output:
+  html_action: block
+  sql_action: block
+entities:
+  BR_CPF:
+    action: block
+    threshold: 0.35
+  BR_CNPJ:
+    action: block
+    threshold: 0.35
+  BR_PHONE:
+    action: block
+    threshold: 0.4
+  EMAIL_ADDRESS:
+    action: block
+    threshold: 0.45
+  PERSON:
+    action: block
+    threshold: 0.75
+  CREDIT_CARD:
+    action: block
+    threshold: 0.6
+  PHONE_NUMBER:
+    action: block
+    threshold: 0.5
+  URL:
+    action: allow

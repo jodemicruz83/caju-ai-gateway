@@ -1,0 +1,43 @@
+{
+  "before_request_hooks": [
+    {
+      "type": "guardrail",
+      "id": "caju-input",
+      "deny": true,
+      "checks": [
+        {
+          "id": "default.webhook",
+          "parameters": {
+            "webhookURL": "http://caju-guardrails-web:8080/v1/portkey/webhook",
+            "headers": {
+              "X-Api-Key": "${CAJU_TENANT_APP_KEY}"
+            },
+            "timeout": 5000,
+            "failOnError": false
+          }
+        }
+      ]
+    }
+  ],
+  "after_request_hooks": [
+    {
+      "type": "guardrail",
+      "id": "caju-output",
+      "deny": true,
+      "checks": [
+        {
+          "id": "default.webhook",
+          "parameters": {
+            "webhookURL": "http://caju-guardrails-web:8080/v1/portkey/webhook",
+            "headers": {
+              "X-Api-Key": "${CAJU_TENANT_APP_KEY}"
+            },
+            "timeout": 5000,
+            "failOnError": false
+          }
+        }
+      ]
+    }
+  ],
+  "strict_open_ai_compliance": true
+}

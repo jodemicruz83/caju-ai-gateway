@@ -1,0 +1,111 @@
+{
+  "active_profile": "lgpd",
+  "features": [
+    {
+      "id": "pii_detection",
+      "name": "PII detection",
+      "description": "Scans prompts and responses with Presidio and custom recognizers.",
+      "enabled": true,
+      "category": "protection"
+    },
+    {
+      "id": "pii_masking",
+      "name": "PII masking",
+      "description": "Replaces detected entities with placeholders (e.g. <BR_CPF>).",
+      "enabled": true,
+      "category": "protection"
+    },
+    {
+      "id": "prompt_injection",
+      "name": "Anti prompt-injection",
+      "description": "Injection, indirect RAG, role-hijack, and system-prompt leak (pt-BR + EN).",
+      "enabled": true,
+      "category": "security"
+    },
+    {
+      "id": "brazilian_recognizers",
+      "name": "BR recognizers (CPF/CNPJ/phone)",
+      "description": "LGPD validators with checksums and Brazilian area codes.",
+      "enabled": true,
+      "category": "lgpd"
+    },
+    {
+      "id": "pre_call_enforcement",
+      "name": "Pre-call enforcement",
+      "description": "Applies policies on input (input_type=request).",
+      "enabled": true,
+      "category": "pipeline"
+    },
+    {
+      "id": "post_call_enforcement",
+      "name": "Post-call enforcement",
+      "description": "Applies policies on model output (input_type=response).",
+      "enabled": true,
+      "category": "pipeline"
+    },
+    {
+      "id": "audit_logging",
+      "name": "PII-free audit",
+      "description": "Emits JSON events with counts and latency (no raw text).",
+      "enabled": true,
+      "category": "observability"
+    },
+    {
+      "id": "reversible_pseudonymization",
+      "name": "Reversible pseudonymization",
+      "description": "Uses Presidio encrypt operator when policy requests it.",
+      "enabled": false,
+      "category": "protection"
+    },
+    {
+      "id": "anomaly_detection",
+      "name": "Anomaly detection",
+      "description": "Behavioral only: size, burst, and control-character density.",
+      "enabled": true,
+      "category": "security"
+    },
+    {
+      "id": "secrets_detection",
+      "name": "Secrets and tokens",
+      "description": "detect-secrets plus custom rules; masks by default.",
+      "enabled": true,
+      "category": "owasp"
+    },
+    {
+      "id": "output_handling",
+      "name": "Unsafe output",
+      "description": "HTML/markdown (nh3), dangerous commands, SQL (sqlglot), jsonschema.",
+      "enabled": true,
+      "category": "owasp"
+    },
+    {
+      "id": "url_safety",
+      "name": "Risky URLs",
+      "description": "Credentials in URL, literal IP, executables, shorteners, javascript:/data:.",
+      "enabled": true,
+      "category": "owasp"
+    },
+    {
+      "id": "excessive_agency",
+      "name": "Excessive agency",
+      "description": "Blocks shell, payment, or bulk-email requests.",
+      "enabled": true,
+      "category": "owasp"
+    },
+    {
+      "id": "nemo_guardrails",
+      "name": "NVIDIA NeMo Guardrails",
+      "description": "When configured, calls a self-hosted NeMo IORails Checks API or gateway for nemo_guardrails managed configs (after local Caju detectors).",
+      "enabled": true,
+      "category": "integrations"
+    },
+    {
+      "id": "guardrails_ai",
+      "name": "Guardrails AI",
+      "description": "When configured, calls a self-hosted guardrails-api for guardrails_ai managed configs (after local Caju detectors).",
+      "enabled": true,
+      "category": "integrations"
+    }
+  ],
+  "product": "Caju AI — Guardrails v6"
+}

@@ -1,0 +1,12 @@
+# Optional overlay: point the API at remote Microsoft Presidio containers.
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.presidio.yml --profile presidio up -d --build
+services:
+  api:
+    environment:
+      PRESIDIO_ANALYZER_URL: http://presidio-analyzer:3000
+      PRESIDIO_ANONYMIZER_URL: http://presidio-anonymizer:3000
+      PRESIDIO_CONNECTOR_MODE: http
+    depends_on:
+      - presidio-analyzer
+      - presidio-anonymizer

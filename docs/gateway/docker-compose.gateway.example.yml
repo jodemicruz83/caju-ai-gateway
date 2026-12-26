@@ -1,0 +1,43 @@
+# Example: LiteLLM AI Gateway + Caju Guardrails on one VPS
+# Usage: copy to your deploy folder, set env file, then docker compose up -d
+
+services:
+  caju-guardrails:
+    image: ghcr.io/example/caju-guardrails:latest
+    container_name: caju-guardrails
+  # Build from repo instead:
+  #  build:
+  #    context: ..
+  #    dockerfile: guardrails/Dockerfile
+    environment:
+      GUARDRAILS_PROFILE: lgpd
+      CAJU_GUARDRAILS_DB: /app/data/guardrails.sqlite
+      CAJU_EVENTS_DB: /app/data/guardrail_events.sqlite
+      # AWS SDK chain — set on this service only; never in guardrail JSON
+      AWS_REGION: sa-east-1
+      # AWS_ACCESS_KEY_ID: ...
+      # AWS_SECRET_ACCESS_KEY: ...
+    volumes:
+      - caju_data:/app/data
+    ports:
+      - "8765:8765"
+    restart: unless-stopped
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-latest
+    container_name: litellm-gateway
+    depends_on:
+      - caju-guardrails
+    environment:
+      CAJU_GUARDRAIL_URL: http://caju-guardrails:8765
+      CAJU_API_KEY: ${CAJU_TENANT_APP_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+    volumes:
+      - ./litellm_config.yaml:/app/config.yaml:ro
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    ports:
+      - "4000:4000"
+    restart: unless-stopped
+
+volumes:
+  caju_data:

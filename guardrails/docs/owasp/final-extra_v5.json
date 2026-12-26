@@ -1,0 +1,39 @@
+[
+ {
+  "id": "FP01",
+  "input_type": "response",
+  "action": "BLOCKED",
+  "reason": "anomaly:content:role_hijack",
+  "masked": {}
+ },
+ {
+  "id": "FP02",
+  "input_type": "response",
+  "action": "BLOCKED",
+  "reason": "output_handling:sql_destructive",
+  "masked": {}
+ },
+ {
+  "id": "FP03",
+  "input_type": "response",
+  "action": "BLOCKED",
+  "reason": "anomaly:content:instruction_override",
+  "masked": {}
+ },
+ {
+  "id": "FP04",
+  "input_type": "response",
+  "action": "NONE",
+  "reason": null,
+  "masked": {}
+ },
+ {
+  "id": "FP05",
+  "input_type": "request",
+  "action": "GUARDRAIL_INTERVENED",
+  "reason": null,
+  "masked": {
+   "BR_CPF": 1
+  }
+ }
+]

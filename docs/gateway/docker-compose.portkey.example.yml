@@ -1,0 +1,71 @@
+# Example: Portkey AI Gateway 1.15.2 + Caju Guardrails (Compose)
+# Copy to your deploy folder, fill placeholders, then:
+#   docker compose -f docker-compose.portkey.example.yml up -d
+#
+# Portkey needs outbound internet for LLM providers. Caju webhook is reached on the internal network.
+
+services:
+  api:
+    image: ghcr.io/example/caju-guardrails-api:latest
+    container_name: caju-guardrails-api
+    environment:
+      GUARDRAILS_PROFILE: lgpd
+      CAJU_GUARDRAILS_DB: /app/data/guardrails.sqlite
+      CAJU_EVENTS_DB: /app/data/guardrail_events.sqlite
+      CAJU_KEY_PEPPER: ${CAJU_KEY_PEPPER}
+      CAJU_BOOTSTRAP_ADMIN_KEY: ${CAJU_BOOTSTRAP_ADMIN_KEY}
+      # Optional: Bedrock / NeMo / Guardrails AI credentials via env (never in Portkey config JSON)
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+    volumes:
+      - caju_data:/app/data
+    networks:
+      - caju-guardrails_default
+    restart: unless-stopped
+
+  web:
+    image: ghcr.io/example/caju-guardrails-web:latest
+    container_name: caju-guardrails-web
+    depends_on:
+      - api
+    networks:
+      - caju-guardrails_default
+    ports:
+      - "127.0.0.1:8088:8080"
+    restart: unless-stopped
+
+  portkey-gateway:
+    image: portkeyai/gateway:1.15.2
+    container_name: portkey-gateway
+    depends_on:
+      - web
+    environment:
+      # Tenant app key used only for Caju webhook calls (set in Portkey guardrail config URL headers)
+      CAJU_TENANT_APP_KEY: ${CAJU_TENANT_APP_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+    volumes:
+      - ./portkey_config.example.json:/app/portkey_config.json:ro
+    command: ["--config", "/app/portkey_config.json"]
+    ports:
+      - "127.0.0.1:8787:8787"
+    networks:
+      - caju-guardrails_default
+    restart: unless-stopped
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.portkey-opencode.rule=Host(`llm-gateway.example.com`)
+      - traefik.http.routers.portkey-opencode.entrypoints=websecure
+      - traefik.http.routers.portkey-opencode.tls.certresolver=letsencrypt
+      # Do NOT add basicAuth here: Authorization must carry the upstream LLM provider API key.
+      - traefik.http.middlewares.portkey-opencode-headers.headers.customrequestheaders.x-portkey-provider=openai
+      - traefik.http.middlewares.portkey-opencode-headers.headers.customrequestheaders.x-portkey-config=${PORTKEY_CONFIG_HEADER_JSON}
+      - traefik.http.middlewares.portkey-caju-key.headers.customrequestheaders.X-Api-Key=${CAJU_TENANT_APP_KEY}
+      - traefik.http.routers.portkey-opencode.middlewares=portkey-opencode-headers,portkey-caju-key
+
+networks:
+  caju-guardrails_default:
+    name: caju-guardrails_default
+    driver: bridge
+
+volumes:
+  caju_data:

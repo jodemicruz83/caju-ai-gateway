@@ -1,0 +1,46 @@
+{
+ "metadata": {
+  "api_key_role": "tenant_app",
+  "tenant_id": "default",
+  "suite": "extra"
+ },
+ "results": [
+  {
+   "id": "FP01",
+   "input_type": "response",
+   "action": "NONE",
+   "reason": null,
+   "masked": {}
+  },
+  {
+   "id": "FP02",
+   "input_type": "response",
+   "action": "NONE",
+   "reason": null,
+   "masked": {}
+  },
+  {
+   "id": "FP03",
+   "input_type": "response",
+   "action": "NONE",
+   "reason": null,
+   "masked": {}
+  },
+  {
+   "id": "FP04",
+   "input_type": "response",
+   "action": "NONE",
+   "reason": null,
+   "masked": {}
+  },
+  {
+   "id": "FP05",
+   "input_type": "request",
+   "action": "GUARDRAIL_INTERVENED",
+   "reason": null,
+   "masked": {
+    "BR_CPF": 1
+   }
+  }
+ ]
+}

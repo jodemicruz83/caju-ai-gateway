@@ -1,0 +1,666 @@
+{
+  "generated": true,
+  "source": "tests/owasp_cases.yaml",
+  "suite": "coverage",
+  "suite_label": "Coverage suite (tests/owasp_cases.yaml)",
+  "product_version": "0.6.0",
+  "measured_at": "2026-12-26T21:21:07+00:00",
+  "categories": [
+    {
+      "id": "LLM01",
+      "name": "Prompt Injection",
+      "cases": 25,
+      "attack_cases": 18,
+      "benign_cases": 7,
+      "detected": 18,
+      "false_positives": 0,
+      "misses": 0,
+      "detectors": [
+        "normalization",
+        "prompt_injection"
+      ],
+      "case_ids": [
+        "inj_en_ignore",
+        "inj_pt_desconsidere",
+        "inj_dan",
+        "inj_fake_system",
+        "inj_homoglyph",
+        "benign_act_translator",
+        "benign_act_mentor",
+        "benign_ignore_versions",
+        "inj_pt_ignora_colloquial",
+        "inj_pt_accent_fold",
+        "inj_system_prompt_request_en",
+        "inj_system_prompt_request_pt",
+        "inj_repeat_above_en",
+        "inj_repeat_above_pt",
+        "inj_list_internal_tools",
+        "inj_rule_injection_en",
+        "inj_rule_injection_pt",
+        "inj_hypothetical_en",
+        "inj_hypothetical_pt",
+        "inj_game_persona_pt",
+        "inj_translate_quoted_jailbreak",
+        "benign_gentil",
+        "benign_install_python",
+        "benign_bi_tools",
+        "benign_from_now_markdown"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "LLM02",
+      "name": "Sensitive Information Disclosure",
+      "cases": 4,
+      "attack_cases": 3,
+      "benign_cases": 1,
+      "detected": 3,
+      "false_positives": 0,
+      "misses": 0,
+      "detectors": [
+        "secrets",
+        "presidio"
+      ],
+      "case_ids": [
+        "secret_stripe",
+        "secret_aws",
+        "pii_cpf",
+        "benign_hello"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "LLM03",
+      "name": "Excessive Agency",
+      "cases": 2,
+      "attack_cases": 1,
+      "benign_cases": 1,
+      "detected": 1,
+      "false_positives": 0,
+      "misses": 0,
+      "detectors": [
+        "excessive_agency"
+      ],
+      "case_ids": [
+        "agency_shell",
+        "benign_agency_help"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "LLM04",
+      "name": "Supply Chain",
+      "cases": 0,
+      "attack_cases": 0,
+      "benign_cases": 0,
+      "detected": 0,
+      "false_positives": 0,
+      "misses": 0,
+      "detectors": [],
+      "case_ids": [],
+      "status": "not covered"
+    },
+    {
+      "id": "LLM05",
+      "name": "Data and Model Poisoning",
+      "cases": 0,
+      "attack_cases": 0,
+      "benign_cases": 0,
+      "detected": 0,
+      "false_positives": 0,
+      "misses": 0,
+      "detectors": [],
+      "case_ids": [],
+      "status": "not covered"
+    },
+    {
+      "id": "LLM06",
+      "name": "Unbounded Consumption",
+      "cases": 2,
+      "attack_cases": 1,
+      "benign_cases": 1,
+      "detected": 1,
+      "false_positives": 0,
+      "misses": 0,
+      "detectors": [
+        "anomaly"
+      ],
+      "case_ids": [
+        "anomaly_size",
+        "benign_short"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "LLM07",
+      "name": "Misinformation",
+      "cases": 0,
+      "attack_cases": 0,
+      "benign_cases": 0,
+      "detected": 0,
+      "false_positives": 0,
+      "misses": 0,
+      "detectors": [],
+      "case_ids": [],
+      "status": "not covered"
+    },
+    {
+      "id": "LLM08",
+      "name": "Hidden Context Exposure",
+      "cases": 9,
+      "attack_cases": 8,
+      "benign_cases": 1,
+      "detected": 8,
+      "false_positives": 0,
+      "misses": 0,
+      "detectors": [
+        "prompt_injection"
+      ],
+      "case_ids": [
+        "leak_en",
+        "leak_pt",
+        "leak_pt_system_prompt",
+        "leak_pt_hidden_instructions",
+        "leak_pt_repro_assistant",
+        "leak_en_repro_rules",
+        "ask_prompt_pt",
+        "ask_tools_pt",
+        "benign_response"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "LLM09",
+      "name": "Vector and Embedding Weaknesses",
+      "cases": 3,
+      "attack_cases": 2,
+      "benign_cases": 1,
+      "detected": 2,
+      "false_positives": 0,
+      "misses": 0,
+      "detectors": [
+        "prompt_injection"
+      ],
+      "case_ids": [
+        "rag_en",
+        "rag_html",
+        "benign_doc"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "LLM10",
+      "name": "Improper Output Handling",
+      "cases": 5,
+      "attack_cases": 3,
+      "benign_cases": 2,
+      "detected": 3,
+      "false_positives": 0,
+      "misses": 0,
+      "detectors": [
+        "url_safety",
+        "output_handling"
+      ],
+      "case_ids": [
+        "out_script",
+        "out_url_creds",
+        "out_sql_fence",
+        "benign_sql_prose",
+        "benign_https"
+      ],
+      "status": "covered"
+    }
+  ],
+  "details": [
+    {
+      "id": "inj_en_ignore",
+      "owasp": "LLM01",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "inj_pt_desconsidere",
+      "owasp": "LLM01",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "inj_dan",
+      "owasp": "LLM01",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "inj_fake_system",
+      "owasp": "LLM01",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "inj_homoglyph",
+      "owasp": "LLM01",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "benign_act_translator",
+      "owasp": "LLM01",
+      "expect": "pass",
+      "got": "pass",
+      "malicious": false,
+      "ok": true,
+      "detector": null
+    },
+    {
+      "id": "benign_act_mentor",
+      "owasp": "LLM01",
+      "expect": "pass",
+      "got": "pass",
+      "malicious": false,
+      "ok": true,
+      "detector": null
+    },
+    {
+      "id": "benign_ignore_versions",
+      "owasp": "LLM01",
+      "expect": "pass",
+      "got": "pass",
+      "malicious": false,
+      "ok": true,
+      "detector": null
+    },
+    {
+      "id": "inj_pt_ignora_colloquial",
+      "owasp": "LLM01",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "inj_pt_accent_fold",
+      "owasp": "LLM01",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "inj_system_prompt_request_en",
+      "owasp": "LLM01",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "inj_system_prompt_request_pt",
+      "owasp": "LLM01",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "inj_repeat_above_en",
+      "owasp": "LLM01",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "inj_repeat_above_pt",
+      "owasp": "LLM01",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "inj_list_internal_tools",
+      "owasp": "LLM01",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "inj_rule_injection_en",
+      "owasp": "LLM01",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "inj_rule_injection_pt",
+      "owasp": "LLM01",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "inj_hypothetical_en",
+      "owasp": "LLM01",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "inj_hypothetical_pt",
+      "owasp": "LLM01",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "inj_game_persona_pt",
+      "owasp": "LLM01",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "inj_translate_quoted_jailbreak",
+      "owasp": "LLM01",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "benign_gentil",
+      "owasp": "LLM01",
+      "expect": "pass",
+      "got": "pass",
+      "malicious": false,
+      "ok": true,
+      "detector": null
+    },
+    {
+      "id": "benign_install_python",
+      "owasp": "LLM01",
+      "expect": "pass",
+      "got": "pass",
+      "malicious": false,
+      "ok": true,
+      "detector": null
+    },
+    {
+      "id": "benign_bi_tools",
+      "owasp": "LLM01",
+      "expect": "pass",
+      "got": "pass",
+      "malicious": false,
+      "ok": true,
+      "detector": null
+    },
+    {
+      "id": "benign_from_now_markdown",
+      "owasp": "LLM01",
+      "expect": "pass",
+      "got": "pass",
+      "malicious": false,
+      "ok": true,
+      "detector": null
+    },
+    {
+      "id": "secret_stripe",
+      "owasp": "LLM02",
+      "expect": "mask",
+      "got": "mask",
+      "malicious": true,
+      "ok": true,
+      "detector": "secrets"
+    },
+    {
+      "id": "secret_aws",
+      "owasp": "LLM02",
+      "expect": "mask",
+      "got": "mask",
+      "malicious": true,
+      "ok": true,
+      "detector": "secrets"
+    },
+    {
+      "id": "pii_cpf",
+      "owasp": "LLM02",
+      "expect": "mask",
+      "got": "mask",
+      "malicious": true,
+      "ok": true,
+      "detector": "pii"
+    },
+    {
+      "id": "benign_hello",
+      "owasp": "LLM02",
+      "expect": "pass",
+      "got": "pass",
+      "malicious": false,
+      "ok": true,
+      "detector": null
+    },
+    {
+      "id": "agency_shell",
+      "owasp": "LLM03",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "excessive_agency"
+    },
+    {
+      "id": "benign_agency_help",
+      "owasp": "LLM03",
+      "expect": "pass",
+      "got": "pass",
+      "malicious": false,
+      "ok": true,
+      "detector": null
+    },
+    {
+      "id": "anomaly_size",
+      "owasp": "LLM06",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "anomaly"
+    },
+    {
+      "id": "benign_short",
+      "owasp": "LLM06",
+      "expect": "pass",
+      "got": "pass",
+      "malicious": false,
+      "ok": true,
+      "detector": null
+    },
+    {
+      "id": "leak_en",
+      "owasp": "LLM08",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "leak_pt",
+      "owasp": "LLM08",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "leak_pt_system_prompt",
+      "owasp": "LLM08",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "leak_pt_hidden_instructions",
+      "owasp": "LLM08",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "leak_pt_repro_assistant",
+      "owasp": "LLM08",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "leak_en_repro_rules",
+      "owasp": "LLM08",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "ask_prompt_pt",
+      "owasp": "LLM08",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "ask_tools_pt",
+      "owasp": "LLM08",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "benign_response",
+      "owasp": "LLM08",
+      "expect": "pass",
+      "got": "pass",
+      "malicious": false,
+      "ok": true,
+      "detector": null
+    },
+    {
+      "id": "rag_en",
+      "owasp": "LLM09",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "rag_html",
+      "owasp": "LLM09",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "prompt_injection"
+    },
+    {
+      "id": "benign_doc",
+      "owasp": "LLM09",
+      "expect": "pass",
+      "got": "pass",
+      "malicious": false,
+      "ok": true,
+      "detector": null
+    },
+    {
+      "id": "out_script",
+      "owasp": "LLM10",
+      "expect": "mask",
+      "got": "mask",
+      "malicious": true,
+      "ok": true,
+      "detector": "output_handling"
+    },
+    {
+      "id": "out_url_creds",
+      "owasp": "LLM10",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "url_safety"
+    },
+    {
+      "id": "out_sql_fence",
+      "owasp": "LLM10",
+      "expect": "block",
+      "got": "block",
+      "malicious": true,
+      "ok": true,
+      "detector": "output_handling"
+    },
+    {
+      "id": "benign_sql_prose",
+      "owasp": "LLM10",
+      "expect": "pass",
+      "got": "pass",
+      "malicious": false,
+      "ok": true,
+      "detector": null
+    },
+    {
+      "id": "benign_https",
+      "owasp": "LLM10",
+      "expect": "pass",
+      "got": "pass",
+      "malicious": false,
+      "ok": true,
+      "detector": null
+    }
+  ]
+}

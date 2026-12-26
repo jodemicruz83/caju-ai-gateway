@@ -1,0 +1,68 @@
+# Caju Guardrails v6 — API + web UI
+# From repo root: docker compose -f guardrails/docker-compose.yml up -d --build
+# From this folder: docker compose up -d --build
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: guardrails/Dockerfile
+      args:
+        INCLUDE_PT_MODEL: ${INCLUDE_PT_MODEL:-true}
+        INCLUDE_EN_MODEL: ${INCLUDE_EN_MODEL:-false}
+    image: caju-guardrails-api:v6.1
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      GUARDRAILS_PROFILE: ${GUARDRAILS_PROFILE:-lgpd}
+      CAJU_ENV: ${CAJU_ENV:-production}
+      # CAJU_KEY_PEPPER must be set in .env for production (see .env.example); startup fails without it
+      CAJU_EVENTS_DB: /app/data/guardrail_events.sqlite
+      CAJU_GUARDRAILS_DB: /app/data/guardrails.sqlite
+    volumes:
+      - caju-data:/app/data
+    ports:
+      # bound to localhost for local testing; not published on all interfaces
+      - "127.0.0.1:8765:8765"
+    mem_limit: 2g
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/health')",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 180s
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: caju-guardrails-web:v6.1
+    ports:
+      - "8088:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Optional remote Presidio sidecars (in-process Presidio is the default)
+  # Usage: docker compose --profile presidio up -d --build
+  # Then set PRESIDIO_CONNECTOR_MODE=http and PRESIDIO_*_URL on api via .env
+  presidio-analyzer:
+    profiles: ["presidio"]
+    image: mcr.microsoft.com/presidio-analyzer:latest
+    ports:
+      - "3001:3000"
+
+  presidio-anonymizer:
+    profiles: ["presidio"]
+    image: mcr.microsoft.com/presidio-anonymizer:latest
+    ports:
+      - "3002:3000"
+
+volumes:
+  caju-data:

@@ -1,0 +1,34 @@
+profile: lgpd
+language: pt
+injection:
+  enabled: true
+  block_on_match: true
+secrets:
+  action: mask
+output:
+  html_action: sanitize
+  sql_action: block
+entities:
+  BR_CPF:
+    action: mask
+    threshold: 0.4
+  BR_CNPJ:
+    action: mask
+    threshold: 0.4
+  BR_PHONE:
+    action: mask
+    threshold: 0.45
+  EMAIL_ADDRESS:
+    action: mask
+    threshold: 0.5
+  URL:
+    action: allow
+  PERSON:
+    action: mask
+    threshold: 0.85
+  PHONE_NUMBER:
+    action: mask
+    threshold: 0.6
+  CREDIT_CARD:
+    action: block
+    threshold: 0.75

@@ -1,0 +1,3 @@
+# v6: unified in-process pipeline. This file is retained for compatibility
+# but is not required at runtime.
+subguardrails: []
