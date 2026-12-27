@@ -432,8 +432,7 @@ def run_managed(
                 break
             continue
         soft_error = (
-            step.counts.get("bedrock_error")
-            or step.counts.get("nemo_error")
+            step.counts.get("nemo_error")
             or step.counts.get("guardrails_ai_error")
         )
         if is_external_engine_provider(g["provider"]) and soft_error and not step.intervened and not step.block_rule:

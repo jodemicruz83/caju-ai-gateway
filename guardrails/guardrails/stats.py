@@ -72,7 +72,7 @@ class StatsStore:
                     last_scan = int(ts)
             avg = (latency_sum / latency_n) if latency_n else 0.0
             return DashboardSnapshot(
-                product="Caju AI — llm-guardrails-lite",
+                product="Caju AI Gateway",
                 uptime_seconds=round(time.time() - self._started_at, 1),
                 totals=dict(totals),
                 entity_counts=dict(entities),

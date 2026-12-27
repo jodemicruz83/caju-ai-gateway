@@ -146,7 +146,6 @@ CAJU_FEATURE_BY_PROVIDER: Dict[str, str] = {
     "caju_output_validation": "output_handling",
 }
 
-_IAM_ROLE_ARN = r"^arn:aws:iam::\d{12}:role/.+$"
 
 
 class NemoGuardrailsConfig(BaseModel):

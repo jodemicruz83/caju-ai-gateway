@@ -15,7 +15,6 @@ import { useTenantScope } from "./tenantScope";
 import { Field, Icon, PageShell, SegmentedControl, Toggle } from "./ui";
 
 const PROVIDERS = [
-  { value: "bedrock", label: "Amazon Bedrock" },
   { value: "openai", label: "OpenAI" },
   { value: "anthropic", label: "Anthropic" },
   { value: "openrouter", label: "OpenRouter" },
@@ -29,11 +28,6 @@ const PROVIDER_DEFAULTS: Record<
   ProviderValue,
   { provider_key_env: string | null; default_model: string; suggested_models: string[] }
 > = {
-  bedrock: {
-    provider_key_env: null,
-    default_model: "meta.llama3-1-8b-instruct-v1:0",
-    suggested_models: ["meta.llama3-1-8b-instruct-v1:0", "anthropic.claude-3-5-sonnet-20241022-v2:0"],
-  },
   openai: {
     provider_key_env: "OPENAI_API_KEY",
     default_model: "gpt-4o-mini",
@@ -181,7 +175,7 @@ export function GatewayPage({ session }: { session: SessionInfo }) {
         provider: next,
         provider_key_env: defs.provider_key_env,
         default_model: defs.default_model,
-        region: next === "bedrock" ? c.region ?? "sa-east-1" : null,
+        region: null,
       };
     });
     setAllowedRaw(defs.suggested_models.join("\n"));
@@ -274,15 +268,6 @@ export function GatewayPage({ session }: { session: SessionInfo }) {
                 ))}
               </select>
             </Field>
-            {config.provider === "bedrock" ? (
-              <Field label="AWS region (Bedrock)" hint="Used when provider is Bedrock.">
-                <input
-                  className="input"
-                  value={config.region ?? ""}
-                  onChange={(e) => patch("region", e.target.value || null)}
-                />
-              </Field>
-            ) : null}
             <Field
               label="Upstream base URL"
               hint="Required for OpenAI-compatible providers (http/https)."

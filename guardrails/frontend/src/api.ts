@@ -581,7 +581,6 @@ export const testGuardrails = (
 // ---- Gateway (Portkey + OpenCode) -----------------------------------------------
 
 export type GatewayProvider =
-  | "bedrock"
   | "openai"
   | "anthropic"
   | "openrouter"

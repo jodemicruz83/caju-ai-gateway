@@ -1,4 +1,4 @@
-"""Control-plane store: SQLite (local), Postgres, or DynamoDB (Lambda-ready)."""
+"""Control-plane store: SQLite (local) or optional Postgres."""
 
 from __future__ import annotations
 
@@ -6,9 +6,7 @@ import os
 import sqlite3
 import threading
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Protocol, Union
-
-from guardrails.cloud.dynamodb_store import DynamoCloudStore
+from typing import Any, Dict, List, Optional, Protocol
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS organizations (
@@ -46,13 +44,6 @@ CREATE TABLE IF NOT EXISTS usage_events (
   latency_ms REAL NOT NULL,
   created_at TEXT NOT NULL,
   created_epoch REAL NOT NULL
-);
-CREATE TABLE IF NOT EXISTS billing_events (
-  id TEXT PRIMARY KEY,
-  org_id TEXT NOT NULL,
-  scans INTEGER NOT NULL,
-  stripe_status TEXT NOT NULL,
-  created_at TEXT NOT NULL
 );
 """
 
@@ -117,23 +108,11 @@ class CloudStore(Protocol):
 
     def purge_usage_before(self, org_id: str, cutoff_epoch: float) -> None: ...
 
-    def add_billing_event(
-        self,
-        *,
-        event_id: str,
-        org_id: str,
-        scans: int,
-        stripe_status: str,
-        created_at: str,
-    ) -> None: ...
-
-    def list_billing_events(self, org_id: Optional[str] = None) -> List[Dict[str, Any]]: ...
-
     def dump_text(self) -> str: ...
 
 
 class SqlCloudStore:
-    """SQLite or Postgres backend (Community / local). Not safe across Lambda instances."""
+    """SQLite or Postgres backend (local / single deployment)."""
 
     def __init__(self, url: str) -> None:
         self.url = url
@@ -300,40 +279,15 @@ class SqlCloudStore:
             (org_id, cutoff_epoch),
         )
 
-    def add_billing_event(
-        self,
-        *,
-        event_id: str,
-        org_id: str,
-        scans: int,
-        stripe_status: str,
-        created_at: str,
-    ) -> None:
-        self._execute(
-            """
-            INSERT INTO billing_events (id, org_id, scans, stripe_status, created_at)
-            VALUES (?, ?, ?, ?, ?)
-            """,
-            (event_id, org_id, scans, stripe_status, created_at),
-        )
-
-    def list_billing_events(self, org_id: Optional[str] = None) -> List[Dict[str, Any]]:
-        if org_id:
-            return self._execute(
-                "SELECT * FROM billing_events WHERE org_id = ?",
-                (org_id,),
-            )
-        return self._execute("SELECT * FROM billing_events")
-
     def dump_text(self) -> str:
         chunks = []
-        for table in ("organizations", "projects", "api_keys", "usage_events", "billing_events"):
+        for table in ("organizations", "projects", "api_keys", "usage_events"):
             rows = self._execute(f"SELECT * FROM {table}")
             chunks.append(f"{table}:{rows}")
         return "\n".join(chunks)
 
 
-Store = Union[SqlCloudStore, DynamoCloudStore]
+Store = SqlCloudStore
 
 
 def database_url() -> str:
@@ -342,22 +296,11 @@ def database_url() -> str:
 
 def open_store(url: Optional[str] = None) -> Store:
     resolved = url or database_url()
-    if resolved.startswith("dynamodb://"):
-        return DynamoCloudStore(resolved)
     return SqlCloudStore(resolved)
 
 
 def reset_memory_store_for_tests(store: Store) -> None:
     if getattr(store, "backend", None) == "sqlite" and isinstance(store, SqlCloudStore):
-        for table in ("billing_events", "usage_events", "api_keys", "projects", "organizations"):
+        for table in ("usage_events", "api_keys", "projects", "organizations"):
             store._execute(f"DELETE FROM {table}")
         return
-    if getattr(store, "backend", None) == "dynamodb" and getattr(store, "memory", False):
-        # Clear in-memory Dynamo stand-in.
-        client = store._client
-        items = client.scan(TableName=store.table_name).get("Items") or []
-        for item in items:
-            client.delete_item(
-                TableName=store.table_name,
-                Key={"pk": item["pk"], "sk": item["sk"]},
-            )

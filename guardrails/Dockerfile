@@ -1,9 +1,9 @@
-# Caju Guardrails v6.1 — API image (no static dashboard)
+# Caju AI Gateway — API image (no static dashboard)
 # Build from repository root: docker compose -f guardrails/docker-compose.yml build
 #
 # Build args for the spaCy models:
-#   INCLUDE_PT_MODEL=true   (default) SaaS/VPS image with pt_core_news_sm==3.8.0 embedded.
-#   INCLUDE_PT_MODEL=false  on-prem "cliente" image: the pt model (CC BY-SA 4.0) is not
+#   INCLUDE_PT_MODEL=true   (default) image with pt_core_news_sm==3.8.0 embedded.
+#   INCLUDE_PT_MODEL=false  on-premises image: the pt model (CC BY-SA 4.0) is not
 #                           embedded; it is downloaded from the official release at startup
 #                           (CAJU_DOWNLOAD_PT_MODEL=1) and startup fails clearly if it cannot.
 #   INCLUDE_EN_MODEL=false  (default) no English spaCy model; the pt model serves the "en" code.
@@ -32,7 +32,6 @@ WORKDIR /build
 COPY guardrails/pyproject.toml guardrails/README.md LICENSE ./
 COPY guardrails/guardrails ./guardrails
 
-# boto3 is optional (dynamodb extra) and is not installed in the default image
 RUN pip install . \
     && if [ "$INCLUDE_PT_MODEL" = "true" ]; then \
          pip install "https://github.com/explosion/spacy-models/releases/download/pt_core_news_sm-${PT_MODEL_VERSION}/pt_core_news_sm-${PT_MODEL_VERSION}-py3-none-any.whl"; \

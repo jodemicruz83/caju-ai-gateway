@@ -460,24 +460,6 @@ def list_connectors(auth: AuthContext = Depends(_manage_auth)) -> dict[str, obje
     }
 
 
-def _gone(detail: str) -> None:
-    raise HTTPException(status_code=410, detail=detail)
-
-
-@app.api_route("/api/finops/{path:path}", methods=["GET", "PUT", "POST", "PATCH", "DELETE"])
-@app.get("/api/finops")
-def finops_gone(path: str = "") -> dict[str, object]:
-    _gone("FinOps removed in v6")
-    return {}
-
-
-@app.api_route("/api/slms/{path:path}", methods=["GET", "PUT", "POST", "PATCH", "DELETE"])
-@app.get("/api/slms")
-def slms_gone(path: str = "") -> dict[str, object]:
-    _gone("SLM removed in v6")
-    return {}
-
-
 def _response_from_outcome(outcome) -> LiteLLMGuardrailResponse:
     entity_counts = outcome.entity_counts or {}
     extra: dict[str, object] = {}
