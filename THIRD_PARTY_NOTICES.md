@@ -10,7 +10,7 @@ Inventory generated with `pip-licenses --with-urls` and `license-checker` (a ven
 - MPL-2.0: `certifi`, `tqdm` (MPL-2.0 AND MIT), redistributed without modification.
 - **GPL-3.0-or-later WITH GCC-exception-3.1**: the library `numpy.libs/libgfortran-*.so.5.0.0`, bundled inside the numpy 2.4.6 wheel (GCC runtime), according to numpy's `LICENSE.txt`. The GCC Runtime Library Exception allows use by non-GPL programs, but it is a GPL component present in the default installation.
 - Components with an alternative license ("OR") in embedded SBOMs: `cryptography` 50.0.2, `self_cell` (Apache-2.0 OR GPL-2.0-only); `pydantic_core` 2.50.5, `r-efi` (MIT OR Apache-2.0 OR LGPL-2.1-or-later). In both cases the permissive option is available.
-- `psycopg` (LGPL-3.0, `[postgres]` extra) and `boto3` (`[dynamodb]` extra) are not installed in the default image.
+- `psycopg` (LGPL-3.0, `[postgres]` extra) is not installed in the default image.
 
 ## Python inventory (API)
 
@@ -101,7 +101,7 @@ Inventory generated with `pip-licenses --with-urls` and `license-checker` (a ven
 | certifi | 2026.11.20 | MPL-2.0; Mozilla Public License 2.0 (MPL 2.0) |
 | typing_extensions | 4.16.0 | PSF-2.0 |
 
-Optional extras, outside the default image: `boto3` (Apache-2.0) via `[dynamodb]`; `psycopg` (LGPL-3.0) via `[postgres]`. Development: `pytest` (MIT).
+Optional extras, outside the default image: `psycopg` (LGPL-3.0) via `[postgres]`. Development: `pytest` (MIT).
 
 ## Frontend inventory (production bundle)
 

@@ -13,7 +13,6 @@ from typing import Any, Callable, Dict, List, Optional
 
 import httpx
 
-from guardrails.cloud.billing import record_scan
 from guardrails.cloud.plans import plan_or_default
 from guardrails.cloud.store import Store
 
@@ -132,7 +131,6 @@ class CloudService:
         outcome = self.scanner(texts, input_type, tenant.profile, tenant.org_id)
         latency_ms = (time.perf_counter() - started) * 1000
         self._record(tenant, str(outcome.get("action") or "NONE"), input_type, latency_ms)
-        record_scan(self.store, tenant.org_id, 1)
         return {
             "action": outcome.get("action") or "NONE",
             "texts": outcome.get("texts") if outcome.get("action") == "GUARDRAIL_INTERVENED" else None,

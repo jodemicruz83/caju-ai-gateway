@@ -37,8 +37,8 @@ def test_get_config_defaults_and_portkey_format(tenant_admin_headers: dict[str, 
     assert res.status_code == 200, res.text
     body = res.json()
     cfg = body["config"]
-    assert cfg["provider"] == "bedrock"
-    assert cfg["region"] == "sa-east-1"
+    assert cfg["provider"] == "openai"
+    assert cfg["region"] is None
     assert cfg["saved"] is False
     pk = body["portkey_config"]
     assert pk["strict_open_ai_compliance"] is True

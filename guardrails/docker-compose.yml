@@ -9,7 +9,7 @@ services:
       args:
         INCLUDE_PT_MODEL: ${INCLUDE_PT_MODEL:-true}
         INCLUDE_EN_MODEL: ${INCLUDE_EN_MODEL:-false}
-    image: caju-guardrails-api:v6.1
+    image: caju-guardrails-api:latest
     env_file:
       - path: .env
         required: false
@@ -42,7 +42,7 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    image: caju-guardrails-web:v6.1
+    image: caju-guardrails-web:latest
     ports:
       - "8088:8080"
     depends_on:

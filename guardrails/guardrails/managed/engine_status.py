@@ -14,7 +14,6 @@ from guardrails.managed.platform_services import (
 from guardrails.managed.schemas import ENGINE_FEATURE_BY_PROVIDER
 from guardrails.managed.store import guardrail_store
 
-_AWAITING_AWS_SYNC = frozenset({"draft_local", "pending_aws_sync", "awaiting_aws_access"})
 
 
 def _env_configured(name: Optional[str]) -> bool:

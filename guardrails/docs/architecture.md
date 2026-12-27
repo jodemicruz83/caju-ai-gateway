@@ -1,4 +1,4 @@
-# Architecture — Caju AI `llm-guardrails-lite`
+# Architecture — Caju AI Gateway
 
 ## Overview
 

@@ -28,7 +28,6 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.3.0"]
-dynamodb = ["boto3>=1.35.0"]
 postgres = ["psycopg[binary]>=3.2.0"]
 
 [tool.pytest.ini_options]

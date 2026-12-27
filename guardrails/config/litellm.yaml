@@ -6,7 +6,7 @@ model_list:
       mock_response: "Resposta simulada do backend fictício (sem chamada externa)."
 
 guardrails:
-  - guardrail_name: llm-guardrails-lite
+  - guardrail_name: caju-ai-gateway
     litellm_params:
       guardrail: generic_guardrail_api
       mode: [pre_call, post_call]

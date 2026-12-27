@@ -64,7 +64,7 @@ def test_new_tenant_provisioning_and_secrets(platform_headers: dict[str, str], m
 
     providers = {g["provider"] for g in guardrail_store.list(tid)}
     assert "caju_pii" in providers
-    assert "aws_bedrock_guardrail" not in providers
+    assert all(p.startswith(("caju_", "nemo_", "guardrails_ai")) for p in providers)
 
 
 def test_platform_admin_isolation_and_seed_demo(platform_headers: dict[str, str]) -> None:
@@ -105,7 +105,7 @@ def test_engine_status_native_only_scope(platform_headers: dict[str, str]) -> No
     assert status.status_code == 200, status.text
     engines = {e["provider"]: e for e in status.json()["engines"]}
     assert engines["caju_native"]["badge"] == "Active (Native)"
-    assert "aws_bedrock_guardrail" not in engines
+    assert set(engines) <= {"caju_native", "nemo_guardrails", "guardrails_ai"}
 
     pii = next(g for g in guardrail_store.list(tid) if g["provider"] == "caju_pii")
     test = client.post(

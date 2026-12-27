@@ -13,7 +13,7 @@ This guide wires [Portkey Gateway](https://portkey.ai/docs) (`portkeyai/gateway:
    | `request.json` / `response.json` | OpenAI-compatible bodies (`messages[]` or `choices[].message.content`) |
    | `request.text` / `response.text` | Plain-text fallback when JSON fields are empty |
 
-3. Caju runs the same pipeline as `/v1/guardrail`: **local `caju_*` detectors → baseline PT-BR/LGPD profile → configured external engines** (AWS Bedrock guardrails, NVIDIA NeMo Guardrails, Guardrails AI), in that order.
+3. Caju runs the same pipeline as `/v1/guardrail`: **local `caju_*` detectors → baseline PT-BR/LGPD profile → configured external engines** (NVIDIA NeMo Guardrails, Guardrails AI), in that order.
 4. Caju responds with HTTP 200 and Portkey’s verdict shape:
 
    - `{"verdict": true, "data": {"action": "NONE"}}` — allow
@@ -80,7 +80,6 @@ The Gateway management UI and `PUT /api/gateway/config` accept these upstream pr
 
 | Provider id | API key env var (on the gateway host) | Notes |
 | --- | --- | --- |
-| `bedrock` | (IAM / AWS credential chain) | Set `aws_region` in config; default model e.g. `meta.llama3-1-8b-instruct-v1:0` |
 | `openai` | `OPENAI_API_KEY` | |
 | `anthropic` | `ANTHROPIC_API_KEY` | |
 | `openrouter` | `OPENROUTER_API_KEY` | No AWS region |
@@ -122,7 +121,7 @@ When the client sends `"stream": true`, Portkey **does not** run after-request h
 ## Deploy checklist
 
 1. Start Caju Guardrails API + issue a `tenant_app` API key.
-2. Configure Bedrock / NeMo / Guardrails AI engines in the Caju UI or API if you use them (they run automatically after local + baseline stages).
+2. Configure NeMo / Guardrails AI engines in the Caju UI or API if you use them (they run automatically after local + baseline stages).
 3. Start `portkeyai/gateway:1.15.2` with hook URLs and `strict_open_ai_compliance: true`.
 4. Point OpenCode (or any OpenAI-compatible client) at Portkey `:8787` / your Traefik hostname.
 5. Verify: prompt with test PII → masked in `transformedData`; prompt injection → HTTP 446 from Portkey.

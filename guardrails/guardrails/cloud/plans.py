@@ -1,4 +1,4 @@
-"""Hosted plan limits. Prices here are product proposals, not competitor rates."""
+"""Control-plane quota limits per organization plan."""
 
 from __future__ import annotations
 
@@ -13,7 +13,6 @@ PLANS: Dict[str, dict] = {
         "audit_days": 7,
         "finops": False,
         "sso": False,
-        "price_note": "US$ 0. Proposta de produto, alinhada à ordem de grandeza dos free tiers públicos.",
     },
     "team": {
         "name": "Cloud Team",
@@ -22,7 +21,6 @@ PLANS: Dict[str, dict] = {
         "audit_days": 30,
         "finops": True,
         "sso": False,
-        "price_note": "Proposta: US$ 49/mês com 100 mil scans; excedente a combinar. Não é preço de terceiro.",
     },
     "enterprise": {
         "name": "Enterprise",
@@ -31,7 +29,6 @@ PLANS: Dict[str, dict] = {
         "audit_days": 365,
         "finops": True,
         "sso": True,
-        "price_note": "Sob consulta. SSO e SLA ainda não estão ligados no MVP.",
     },
 }
 

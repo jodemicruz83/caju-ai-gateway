@@ -14,8 +14,7 @@ services:
       CAJU_EVENTS_DB: /app/data/guardrail_events.sqlite
       CAJU_KEY_PEPPER: ${CAJU_KEY_PEPPER}
       CAJU_BOOTSTRAP_ADMIN_KEY: ${CAJU_BOOTSTRAP_ADMIN_KEY}
-      # Optional: Bedrock / NeMo / Guardrails AI credentials via env (never in Portkey config JSON)
-      AWS_REGION: ${AWS_REGION:-us-east-1}
+      # Optional: NeMo / Guardrails AI endpoints via env (never in Portkey config JSON)
     volumes:
       - caju_data:/app/data
     networks:

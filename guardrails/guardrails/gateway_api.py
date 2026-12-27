@@ -22,7 +22,6 @@ _SECRET_FIELD_RE = re.compile(
 )
 
 ProviderLiteral = Literal[
-    "bedrock",
     "openai",
     "anthropic",
     "openrouter",
@@ -34,38 +33,25 @@ StageLiteral = Literal["beforeRequestHook", "afterRequestHook"]
 _WEBHOOK_KEY_PLACEHOLDER = "<CAJU_TENANT_APP_KEY>"
 
 _PROVIDER_METADATA: dict[str, dict[str, Any]] = {
-    "bedrock": {
-        "provider_key_env": None,
-        "default_model": "meta.llama3-1-8b-instruct-v1:0",
-        "suggested_models": [
-            "meta.llama3-1-8b-instruct-v1:0",
-            "anthropic.claude-3-5-sonnet-20241022-v2:0",
-        ],
-        "requires_aws_region": True,
-    },
     "openai": {
         "provider_key_env": "OPENAI_API_KEY",
         "default_model": "gpt-4o-mini",
         "suggested_models": ["gpt-4o-mini", "gpt-4o"],
-        "requires_aws_region": False,
     },
     "anthropic": {
         "provider_key_env": "ANTHROPIC_API_KEY",
         "default_model": "claude-3-5-sonnet-20241022",
         "suggested_models": ["claude-3-5-sonnet-20241022", "claude-3-5-haiku-20241022"],
-        "requires_aws_region": False,
     },
     "openrouter": {
         "provider_key_env": "OPENROUTER_API_KEY",
         "default_model": "openai/gpt-4o-mini",
         "suggested_models": ["openai/gpt-4o-mini", "anthropic/claude-3.5-sonnet"],
-        "requires_aws_region": False,
     },
     "openai_compatible": {
         "provider_key_env": "OPENAI_API_KEY",
         "default_model": "gpt-4o-mini",
         "suggested_models": ["gpt-4o-mini"],
-        "requires_aws_region": False,
     },
     "groq": {
         "provider_key_env": "GROQ_API_KEY",
@@ -75,17 +61,16 @@ _PROVIDER_METADATA: dict[str, dict[str, Any]] = {
             "openai/gpt-oss-20b",
             "qwen/qwen3.8-27b",
         ],
-        "requires_aws_region": False,
     },
 }
 
 
 def _provider_meta(provider: str) -> dict[str, Any]:
-    return _PROVIDER_METADATA.get(provider, _PROVIDER_METADATA["bedrock"])
+    return _PROVIDER_METADATA.get(provider, _PROVIDER_METADATA["openai"])
 
 
 def _resolve_provider_key_env(cfg: dict[str, Any]) -> Optional[str]:
-    provider = str(cfg.get("provider") or "bedrock")
+    provider = str(cfg.get("provider") or "openai")
     explicit = cfg.get("provider_key_env")
     if explicit:
         return str(explicit)
@@ -96,16 +81,13 @@ def _resolve_provider_key_env(cfg: dict[str, Any]) -> Optional[str]:
 def apply_provider_defaults(payload: dict[str, Any]) -> dict[str, Any]:
     """Fill provider-specific defaults when fields are omitted (does not overwrite explicit values)."""
     out = dict(payload)
-    provider = str(out.get("provider") or "bedrock")
+    provider = str(out.get("provider") or "openai")
     meta = _provider_meta(provider)
     if not out.get("provider_key_env") and meta.get("provider_key_env"):
         out["provider_key_env"] = meta["provider_key_env"]
     if not out.get("default_model"):
         out["default_model"] = meta["default_model"]
-    if not meta.get("requires_aws_region"):
-        out["region"] = None
-    elif provider == "bedrock" and not out.get("region"):
-        out["region"] = "sa-east-1"
+    out["region"] = None
     return out
 
 
@@ -151,12 +133,12 @@ def _reject_secret_fields(raw: dict[str, Any]) -> None:
 class GatewayConfigBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    provider: ProviderLiteral = "bedrock"
-    region: Optional[str] = "sa-east-1"
+    provider: ProviderLiteral = "openai"
+    region: Optional[str] = None
     upstream_base_url: Optional[str] = None
     gateway_public_url: str = ""
     webhook_internal_url: str = "http://caju-guardrails-web:8080/v1/portkey/webhook"
-    default_model: str = "meta.llama3-1-8b-instruct-v1:0"
+    default_model: str = "gpt-4o-mini"
     allowed_models: list[str] = Field(default_factory=list)
     provider_key_env: Optional[str] = None
     fallback_provider: Optional[ProviderLiteral] = None
@@ -183,9 +165,7 @@ class GatewayConfigBody(BaseModel):
     def _provider_rules(self) -> "GatewayConfigBody":
         if self.provider == "openai_compatible" and not self.upstream_base_url:
             raise ValueError("upstream_base_url is required when provider is openai_compatible")
-        meta = _provider_meta(self.provider)
-        if not meta.get("requires_aws_region"):
-            self.region = None
+        self.region = None
         return self
 
 
@@ -209,7 +189,7 @@ def _webhook_check(cfg: dict[str, Any]) -> dict[str, Any]:
 
 
 def build_portkey_config(cfg: dict[str, Any]) -> dict[str, Any]:
-    provider = str(cfg.get("provider") or "bedrock")
+    provider = str(cfg.get("provider") or "openai")
     meta = _provider_meta(provider)
     out: dict[str, Any] = {
         "strict_open_ai_compliance": bool(cfg.get("strict_open_ai_compliance", True)),
@@ -220,8 +200,6 @@ def build_portkey_config(cfg: dict[str, Any]) -> dict[str, Any]:
     key_env = _resolve_provider_key_env(cfg)
     if key_env:
         out["provider_key_env"] = key_env
-    if meta.get("requires_aws_region") and cfg.get("region"):
-        out["aws_region"] = cfg["region"]
     if provider == "openai_compatible" and cfg.get("upstream_base_url"):
         out["custom_host"] = cfg["upstream_base_url"]
     if cfg.get("before_request_enabled", True):
@@ -249,11 +227,11 @@ def _model_list(cfg: dict[str, Any]) -> list[str]:
     allowed = [str(m).strip() for m in (cfg.get("allowed_models") or []) if str(m).strip()]
     if allowed:
         return allowed
-    return [str(cfg.get("default_model") or "meta.llama3-1-8b-instruct-v1:0")]
+    return [str(cfg.get("default_model") or "gpt-4o-mini")]
 
 
 def _portkey_provider_header(cfg: dict[str, Any]) -> str:
-    provider = str(cfg.get("provider") or "bedrock")
+    provider = str(cfg.get("provider") or "openai")
     if provider == "openai_compatible":
         return "openai"
     return provider
@@ -262,7 +240,7 @@ def _portkey_provider_header(cfg: dict[str, Any]) -> str:
 def build_opencode_snippet(cfg: dict[str, Any]) -> dict[str, Any]:
     base = (cfg.get("gateway_public_url") or "").rstrip("/") or "https://your-gateway.example.com/gateway/v1"
     models = {mid: {"name": mid} for mid in _model_list(cfg)}
-    provider = str(cfg.get("provider") or "bedrock")
+    provider = str(cfg.get("provider") or "openai")
     block: dict[str, Any] = {
         "npm": "@ai-sdk/openai-compatible",
         "baseURL": base,
@@ -275,8 +253,6 @@ def build_opencode_snippet(cfg: dict[str, Any]) -> dict[str, Any]:
         block["headers"]["x-portkey-provider-key-env"] = key_env
     if provider == "openai_compatible" and cfg.get("upstream_base_url"):
         block["headers"]["x-portkey-custom-host"] = cfg["upstream_base_url"]
-    elif provider == "bedrock" and cfg.get("region"):
-        block["headers"]["x-portkey-aws-region"] = cfg["region"]
     return {"provider": {"caju-gateway": block}}
 
 

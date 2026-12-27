@@ -360,12 +360,6 @@ def test_rate_limit_by_auth_not_tenant(monkeypatch, tenant_app_key: str, platfor
     assert res2.status_code == 200
 
 
-def test_finops_slm_gone() -> None:
-    client = TestClient(app)
-    assert client.get("/api/finops/overview").status_code == 410
-    assert client.get("/api/slms").status_code == 410
-
-
 def test_catalog_endpoint() -> None:
     import os
 

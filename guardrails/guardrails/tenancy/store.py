@@ -139,12 +139,12 @@ CREATE TABLE IF NOT EXISTS auth_rate_limits (
 CREATE INDEX IF NOT EXISTS ix_auth_rate_limits_key ON auth_rate_limits (rate_key, failed_at);
 CREATE TABLE IF NOT EXISTS tenant_gateway_configs (
     tenant_id TEXT PRIMARY KEY,
-    provider TEXT NOT NULL DEFAULT 'bedrock',
+    provider TEXT NOT NULL DEFAULT 'openai',
     region TEXT,
     upstream_base_url TEXT,
     gateway_public_url TEXT NOT NULL DEFAULT '',
     webhook_internal_url TEXT NOT NULL DEFAULT 'http://caju-guardrails-web:8080/v1/portkey/webhook',
-    default_model TEXT NOT NULL DEFAULT 'meta.llama3-1-8b-instruct-v1:0',
+    default_model TEXT NOT NULL DEFAULT 'gpt-4o-mini',
     allowed_models TEXT NOT NULL DEFAULT '[]',
     provider_key_env TEXT,
     fallback_provider TEXT,
@@ -162,12 +162,12 @@ CREATE TABLE IF NOT EXISTS tenant_gateway_configs (
 """
 
 _DEFAULT_GATEWAY_CONFIG: Dict[str, Any] = {
-    "provider": "bedrock",
-    "region": "sa-east-1",
+    "provider": "openai",
+    "region": None,
     "upstream_base_url": None,
     "gateway_public_url": "",
     "webhook_internal_url": "http://caju-guardrails-web:8080/v1/portkey/webhook",
-    "default_model": "meta.llama3-1-8b-instruct-v1:0",
+    "default_model": "gpt-4o-mini",
     "allowed_models": [],
     "provider_key_env": None,
     "before_request_enabled": True,
