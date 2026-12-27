@@ -1,0 +1,213 @@
+#!/bin/bash
+# Caju AI Gateway VPS bootstrap (Ubuntu LTS).
+# Rendered by Terraform and run once by Hostinger as a post-install script.
+# Values are injected base64-encoded by Terraform.
+set -euo pipefail
+umask 027
+
+LOG_FILE=/var/log/caju-ai-gateway-bootstrap.log
+exec > >(tee -a "$LOG_FILE") 2>&1
+echo "[bootstrap] start $(date -u +%FT%TZ)"
+
+decode() { printf '%s' "$1" | base64 -d; }
+trim() { printf '%s' "$1" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'; }
+
+DOMAIN_NAME="$(decode "${domain_name_b64}")"
+ACME_EMAIL="$(decode "${acme_email_b64}")"
+REPOSITORY_URL="$(decode "${repository_url_b64}")"
+REPOSITORY_REF="$(decode "${repository_ref_b64}")"
+SSH_ALLOWED_CIDRS="$(decode "${ssh_allowed_cidrs_b64}")"
+GUARDRAILS_ENCRYPT_KEY="$(trim "$(decode "${guardrails_encrypt_key_b64}")")"
+CAJU_KEY_PEPPER="$(trim "$(decode "${caju_key_pepper_b64}")")"
+CAJU_TOTP_ENCRYPTION_KEY="$(trim "$(decode "${caju_totp_encryption_key_b64}")")"
+CAJU_BOOTSTRAP_ADMIN_KEY="$(trim "$(decode "${caju_bootstrap_admin_key_b64}")")"
+
+APP_DIR=/opt/caju-ai-gateway
+export DEBIAN_FRONTEND=noninteractive
+
+echo "[bootstrap] installing base packages"
+apt-get update -y
+apt-get install -y --no-install-recommends ca-certificates curl git gnupg openssl ufw fail2ban
+
+echo "[bootstrap] installing Docker Engine and the Compose plugin"
+install -m 0755 -d /etc/apt/keyrings
+if [ ! -f /etc/apt/keyrings/docker.asc ]; then
+  curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+fi
+chmod a+r /etc/apt/keyrings/docker.asc
+. /etc/os-release
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $${VERSION_CODENAME} stable" > /etc/apt/sources.list.d/docker.list
+apt-get update -y
+apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+systemctl enable --now docker
+
+echo "[bootstrap] hardening SSH (key-only login)"
+install -d -m 0755 /etc/ssh/sshd_config.d
+cat > /etc/ssh/sshd_config.d/60-caju-ai-gateway.conf <<'SSHEOF'
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin prohibit-password
+SSHEOF
+systemctl reload ssh || systemctl reload sshd || true
+
+echo "[bootstrap] configuring UFW"
+ufw default deny incoming
+ufw default allow outgoing
+IFS=',' read -r -a cidrs <<< "$SSH_ALLOWED_CIDRS"
+for cidr in "$${cidrs[@]}"; do
+  cidr="$(trim "$cidr")"
+  if [ -n "$cidr" ]; then
+    ufw allow from "$cidr" to any port 22 proto tcp
+  fi
+done
+ufw allow 80/tcp
+ufw allow 443/tcp
+ufw --force enable
+
+# Docker publishes ports through its own iptables rules, which bypass UFW.
+# Only Caddy publishes public ports (80/443); every other service binds to loopback
+# or stays on the internal Compose network. This chain is an extra safeguard.
+cat > /etc/systemd/system/caju-docker-user-firewall.service <<'UNITEOF'
+[Unit]
+Description=Restrict Docker-published ports to loopback, 80 and 443
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/caju-docker-user-firewall.sh
+
+[Install]
+WantedBy=multi-user.target
+UNITEOF
+
+cat > /usr/local/sbin/caju-docker-user-firewall.sh <<'FWEOF'
+#!/bin/sh
+# Allow established traffic, loopback, and public 80/443 to Docker containers; drop the rest.
+set -e
+iptables -N DOCKER-USER 2>/dev/null || true
+iptables -F DOCKER-USER
+iptables -A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+iptables -A DOCKER-USER -i lo -j RETURN
+iptables -A DOCKER-USER -p tcp -m conntrack --ctorigdstport 80 -j RETURN
+iptables -A DOCKER-USER -p tcp -m conntrack --ctorigdstport 443 -j RETURN
+iptables -A DOCKER-USER -p udp -m conntrack --ctorigdstport 443 -j RETURN
+iptables -A DOCKER-USER -j DROP
+if command -v ip6tables >/dev/null 2>&1; then
+  ip6tables -N DOCKER-USER 2>/dev/null || true
+  ip6tables -F DOCKER-USER
+  ip6tables -A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+  ip6tables -A DOCKER-USER -i lo -j RETURN
+  ip6tables -A DOCKER-USER -p tcp -m conntrack --ctorigdstport 80 -j RETURN
+  ip6tables -A DOCKER-USER -p tcp -m conntrack --ctorigdstport 443 -j RETURN
+  ip6tables -A DOCKER-USER -p udp -m conntrack --ctorigdstport 443 -j RETURN
+  ip6tables -A DOCKER-USER -j DROP
+fi
+FWEOF
+chmod 0755 /usr/local/sbin/caju-docker-user-firewall.sh
+systemctl daemon-reload
+systemctl enable --now caju-docker-user-firewall.service
+
+echo "[bootstrap] configuring fail2ban for sshd"
+cat > /etc/fail2ban/jail.d/sshd.local <<'F2BEOF'
+[sshd]
+enabled = true
+backend = systemd
+maxretry = 5
+findtime = 10m
+bantime = 1h
+F2BEOF
+systemctl enable --now fail2ban
+systemctl restart fail2ban
+
+echo "[bootstrap] fetching Caju AI Gateway"
+install -d -m 0750 "$APP_DIR"
+if [ -d "$APP_DIR/.git" ]; then
+  git -C "$APP_DIR" fetch --depth 1 origin "$REPOSITORY_REF"
+  git -C "$APP_DIR" checkout --detach FETCH_HEAD
+else
+  git clone --depth 1 --branch "$REPOSITORY_REF" "$REPOSITORY_URL" "$APP_DIR"
+fi
+cd "$APP_DIR"
+
+random_secret() { openssl rand -hex 32; }
+pick_secret() { if [ -n "$1" ]; then printf '%s' "$1"; else random_secret; fi; }
+
+if [ ! -f "$APP_DIR/.env" ]; then
+  echo "[bootstrap] writing .env"
+  (
+    umask 077
+    cat > "$APP_DIR/.env" <<ENVEOF
+GUARDRAILS_PROFILE=lgpd
+CAJU_ENV=production
+GUARDRAILS_ENCRYPT_KEY=$(pick_secret "$GUARDRAILS_ENCRYPT_KEY")
+CAJU_KEY_PEPPER=$(pick_secret "$CAJU_KEY_PEPPER")
+CAJU_BOOTSTRAP_ADMIN_KEY=$(pick_secret "$CAJU_BOOTSTRAP_ADMIN_KEY")
+CAJU_TOTP_ENCRYPTION_KEY=$(pick_secret "$CAJU_TOTP_ENCRYPTION_KEY")
+CAJU_RATE_LIMIT=120/minute
+CAJU_TRUST_PROXY=true
+CAJU_COOKIE_SECURE=true
+CAJU_METRICS_INTERNAL_ONLY=true
+CAJU_PORTAL_ORIGIN=https://$DOMAIN_NAME
+CAJU_EVENTS_DB=/app/data/guardrail_events.sqlite
+CAJU_MAX_CHARS=24000
+CAJU_PORTKEY_MAX_INPUT_CHARS=250000
+CAJU_BURST_PER_MINUTE=60
+PORT=8765
+DOMAIN_NAME=$DOMAIN_NAME
+ACME_EMAIL=$ACME_EMAIL
+ENVEOF
+  )
+  chmod 0600 "$APP_DIR/.env"
+else
+  echo "[bootstrap] .env already exists; keeping it"
+fi
+
+echo "[bootstrap] writing reverse proxy configuration"
+install -d -m 0755 "$APP_DIR/deploy"
+cat > "$APP_DIR/deploy/Caddyfile" <<'CADDYEOF'
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN_NAME} {
+	encode gzip
+	reverse_proxy web:8080
+}
+CADDYEOF
+
+# The base docker-compose.yml publishes web on 8088 and binds api/portkey to loopback.
+# "!override" replaces the web port list so 8088 is reachable only from the host itself.
+cat > "$APP_DIR/docker-compose.prod.yml" <<'COMPOSEEOF'
+services:
+  web:
+    ports: !override
+      - "127.0.0.1:8088:8080"
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+
+volumes:
+  caddy_data:
+  caddy_config:
+COMPOSEEOF
+
+echo "[bootstrap] starting the stack"
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+
+echo "[bootstrap] done $(date -u +%FT%TZ)"

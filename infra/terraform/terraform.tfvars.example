@@ -1,0 +1,28 @@
+# Copy to terraform.tfvars and adjust. Never commit terraform.tfvars or real secrets.
+# Prefer: export HOSTINGER_API_TOKEN="YOUR_API_TOKEN"
+
+plan           = "hostingercom-vps-kvm2-usd-1m"
+data_center_id = 1
+template_id    = 1 # Ubuntu LTS template ID from the hostinger_vps_templates data source
+hostname       = "vps.example.com"
+
+ssh_public_key    = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExamplePublicKeyReplaceMe admin@example.com"
+ssh_key_name      = "caju-ai-gateway"
+ssh_allowed_cidrs = ["203.0.113.10/32"]
+
+domain_name = "gateway.example.com"
+acme_email  = "admin@example.com"
+
+repository_url = "https://github.com/example/caju-ai-gateway.git"
+repository_ref = "main"
+
+# Optional application secrets. Leave unset to generate random values on first boot.
+# guardrails_encrypt_key   = "REPLACE_ME"
+# caju_key_pepper          = "REPLACE_ME"
+# caju_totp_encryption_key = "REPLACE_ME"
+# caju_bootstrap_admin_key = "REPLACE_ME"
+
+# Optional DNS record when the zone is hosted at Hostinger.
+# manage_dns_record = true
+# dns_zone          = "example.com"
+# dns_record_name   = "gateway"
