@@ -54,6 +54,10 @@ Optional demo tenants:
 docker compose exec api python -m guardrails.cli seed-demo-tenants
 ```
 
+## Deploy on a VPS with Terraform
+
+A generic Terraform configuration for an Ubuntu LTS VPS (Hostinger provider), with a restrictive firewall, Docker, and automatic HTTPS through Caddy, lives in [infra/terraform](infra/terraform/README.md).
+
 ## Open-core note
 
 This repository is the open-source core of Caju AI. Managed cloud engines, agent data governance, and enterprise compliance reporting are offered separately and are not part of this repository.
