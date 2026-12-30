@@ -24,7 +24,7 @@ import { SecurityPage } from "./SecurityPage";
 import { signOut } from "./auth";
 import { formatProfile, formatRole } from "./formatters";
 import { Icon } from "./ui";
-import brandMark from "./assets/caju-brand-mark.png";
+import { BrandWordmark } from "./BrandWordmark";
 
 type Page =
   | "guardrail"
@@ -225,7 +225,6 @@ function AppShell({ session }: { session: SessionInfo }) {
     return [...CORE_NAV, ...ENGINE_NAV];
   }, [products]);
 
-  const topbarTitle = { main: "Caju AI", sub: "Gateway" };
 
   const refresh = useCallback(async () => {
     try {
@@ -284,12 +283,7 @@ function AppShell({ session }: { session: SessionInfo }) {
   return (
     <>
       <header className="topbar">
-        <div className="brand">
-          <img src={brandMark} width={32} height={32} alt="Caju AI Gateway" className="shrink-0" />
-          <span>
-            {topbarTitle.main} <small>{topbarTitle.sub}</small>
-          </span>
-        </div>
+        <BrandWordmark size={48} />
         <div className="topbar-right">
           <span className="status-pill">
             <span className="live-dot inline-block h-2 w-2 rounded-full bg-[var(--leaf)]" />

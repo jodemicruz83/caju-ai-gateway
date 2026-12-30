@@ -230,11 +230,11 @@ a { color: inherit; }
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
   margin-bottom: 24px;
-  font-weight: 600;
-  font-size: 15px;
   color: #111827;
+}
+.auth-brand .brand {
+  justify-content: center;
 }
 .auth-card {
   width: 100%;
