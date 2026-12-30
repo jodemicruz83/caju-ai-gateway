@@ -9,7 +9,7 @@ import {
   signOut,
 } from "./auth";
 import { fetchAuthMe, type AuthMe, type SessionInfo } from "./api";
-import brandMark from "./assets/caju-brand-mark.png";
+import { BrandWordmark } from "./BrandWordmark";
 
 type Props = { children: (session: SessionInfo) => React.ReactNode };
 
@@ -45,8 +45,7 @@ function AuthErrorAlert({ id, children }: { id?: string; children: React.ReactNo
 function Wordmark() {
   return (
     <div className="auth-brand">
-      <img src={brandMark} width={48} height={48} alt="Caju Guardrails" />
-      <span>Caju Guardrails</span>
+      <BrandWordmark size={48} />
     </div>
   );
 }
@@ -172,14 +171,14 @@ export function PortalAuth({ children }: Props) {
 
   useEffect(() => {
     const titles: Record<View, string> = {
-      loading: "Caju Guardrails",
-      login: "Sign in — Caju Guardrails",
-      password: "Change password — Caju Guardrails",
-      mfa_verify: "Two-factor verification — Caju Guardrails",
-      mfa_setup_1: "Set up two-factor authentication — Caju Guardrails",
-      mfa_setup_2: "Save your recovery codes — Caju Guardrails",
+      loading: "Caju AI — Guardrails",
+      login: "Sign in — Caju AI — Guardrails",
+      password: "Change password — Caju AI — Guardrails",
+      mfa_verify: "Two-factor verification — Caju AI — Guardrails",
+      mfa_setup_1: "Set up two-factor authentication — Caju AI — Guardrails",
+      mfa_setup_2: "Save your recovery codes — Caju AI — Guardrails",
     };
-    document.title = titles[view] ?? "Caju Guardrails";
+    document.title = titles[view] ?? "Caju AI — Guardrails";
     if (view !== "loading") focusHeading();
   }, [view, focusHeading]);
 
@@ -281,7 +280,7 @@ function LoginCard({
   return (
     <div className="auth-card">
       <h1 ref={headingRef} className="auth-title page-title" tabIndex={-1}>
-        Sign in to Caju Guardrails
+        Sign in
       </h1>
       <form
         className="auth-form"
@@ -550,7 +549,7 @@ function MfaSetupStep1({
               src={qrUrl}
               width={200}
               height={200}
-              alt="QR code to set up two-factor authentication for Caju Guardrails in your authenticator app. Use the manual setup key below if you cannot scan it."
+              alt="QR code to set up two-factor authentication for Caju AI Guardrails in your authenticator app. Use the manual setup key below if you cannot scan it."
             />
           </div>
         ) : null}
@@ -614,7 +613,7 @@ function MfaSetupStep2({
 
   function download() {
     const date = new Date().toISOString().slice(0, 10);
-    const text = `Caju Guardrails recovery codes\nAccount: ${email}\nDate: ${date}\n\n${codes.join("\n")}\n`;
+    const text = `Caju AI Guardrails recovery codes\nAccount: ${email}\nDate: ${date}\n\n${codes.join("\n")}\n`;
     const blob = new Blob([text], { type: "text/plain" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -661,7 +660,7 @@ function MfaSetupStep2({
           I have saved these recovery codes in a safe place.
         </label>
         <button type="button" className="auth-btn-primary" disabled={!ack} onClick={onContinue}>
-          Continue to Caju Guardrails
+          Continue to Guardrails
         </button>
       </div>
     </div>
